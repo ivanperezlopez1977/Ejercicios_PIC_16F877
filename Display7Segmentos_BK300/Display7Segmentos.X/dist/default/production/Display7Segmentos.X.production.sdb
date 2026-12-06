@@ -1,0 +1,78 @@
+[p GLOBOPT AUTOSTATIC IEEE_DBL IEEE_FLT PIC14 PICREGULAR PICMID ]
+[d version 1.1 ]
+[d edition pro ]
+[d chip 16F877A ]
+[d frameptr 0 ]
+"10 E:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\sprcadd.c
+[v ___fladd __fladd `(d  1 e 4 0 ]
+"4 E:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\common\Umul8_16.c
+[v __Umul8_16 _Umul8_16 `(ui  1 e 2 0 ]
+"6 E:\Program Files\Microchip\xc8\v3.10\pic\sources\c99\pic\__eeprom.c
+[v ___eecpymem __eecpymem `(v  1 e 1 0 ]
+"39
+[v ___memcpyee __memcpyee `(v  1 e 1 0 ]
+"29 E:\Dropbox\Electrónica\Microchip\Proyectos\Display7Segmentos_BK300\Display7Segmentos.X\main.c
+[v _escribirSegmentos escribirSegmentos `(v  1 e 1 0 ]
+"34
+[v _escribirDigitos escribirDigitos `(v  1 e 1 0 ]
+"39
+[v _main main `(v  1 e 1 0 ]
+[s S55 . 1 `uc 1 RA0 1 0 :1:0 
+`uc 1 RA1 1 0 :1:1 
+`uc 1 RA2 1 0 :1:2 
+`uc 1 RA3 1 0 :1:3 
+`uc 1 RA4 1 0 :1:4 
+`uc 1 RA5 1 0 :1:5 
+]
+"165 E:/Program Files/Microchip/MPLABX/v6.35/packs/Microchip/PIC16Fxxx_DFP/1.8.167/xc8\pic\include\proc/pic16f877a.h
+[u S62 . 1 `S55 1 . 1 0 ]
+[v _PORTAbits PORTAbits `VES62  1 e 1 @5 ]
+"262
+[v _PORTC PORTC `VEuc  1 e 1 @7 ]
+[s S23 . 1 `uc 1 RC0 1 0 :1:0 
+`uc 1 RC1 1 0 :1:1 
+`uc 1 RC2 1 0 :1:2 
+`uc 1 RC3 1 0 :1:3 
+`uc 1 RC4 1 0 :1:4 
+`uc 1 RC5 1 0 :1:5 
+`uc 1 RC6 1 0 :1:6 
+`uc 1 RC7 1 0 :1:7 
+]
+"279
+[u S32 . 1 `S23 1 . 1 0 ]
+[v _PORTCbits PORTCbits `VES32  1 e 1 @7 ]
+"324
+[v _PORTD PORTD `VEuc  1 e 1 @8 ]
+"1309
+[v _TRISA TRISA `VEuc  1 e 1 @133 ]
+"1421
+[v _TRISC TRISC `VEuc  1 e 1 @135 ]
+"1483
+[v _TRISD TRISD `VEuc  1 e 1 @136 ]
+"2213
+[v _ADCON1 ADCON1 `VEuc  1 e 1 @159 ]
+"16 E:\Dropbox\Electrónica\Microchip\Proyectos\Display7Segmentos_BK300\Display7Segmentos.X\main.c
+[v _numeros numeros `DC[10]uc  1 e 10 0 ]
+"39
+[v _main main `(v  1 e 1 0 ]
+{
+"48
+[v main@i i `uc  1 a 1 4 ]
+"53
+} 0
+"29
+[v _escribirSegmentos escribirSegmentos `(v  1 e 1 0 ]
+{
+[v escribirSegmentos@valor valor `uc  1 p 1 wreg ]
+[v escribirSegmentos@valor valor `uc  1 p 1 wreg ]
+[v escribirSegmentos@valor valor `uc  1 p 1 0 ]
+"32
+} 1
+"34
+[v _escribirDigitos escribirDigitos `(v  1 e 1 0 ]
+{
+[v escribirDigitos@valor valor `uc  1 p 1 wreg ]
+[v escribirDigitos@valor valor `uc  1 p 1 wreg ]
+[v escribirDigitos@valor valor `uc  1 p 1 0 ]
+"37
+} 1

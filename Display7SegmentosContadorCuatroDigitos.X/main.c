@@ -143,6 +143,19 @@ unsigned int  contador = 0;   // 0 a 9999. unsigned int (16 bits) porque
                               // unsigned char solo llega a 255
 unsigned char vueltas  = 0;   // Pasadas de mostrar() desde el último segundo
 
+unsigned char anterior  = 1;  
+
+void leer_boton(){
+    unsigned char actual = PORTBbits.RB0;
+    
+    if (anterior == 1 && actual == 0) {
+        contador=0;
+        vueltas=0;
+    }
+
+    anterior = actual;   // Guardamos el estado para la próxima comparación
+}
+
 /* ------------------------------------------------------------
  *  PROGRAMA PRINCIPAL
  * ------------------------------------------------------------ */
@@ -153,6 +166,8 @@ void main(void) {
     TRISD = 0x00;           // Salidas (bus de datos)
     PORTC = 0x00;           // Latches cerrados al arrancar
     LATCH_OE = 0;           // Salidas de los latches activas
+    
+    TRISBbits.TRISB0 = 1;   // RB0 entrada (K17)
 
     while (1) {
         // Separamos el contador en sus 4 cifras:
@@ -176,5 +191,7 @@ void main(void) {
         if (contador > 9999) {
             contador = 0;
         }
+        
+        leer_boton();
     }
 }

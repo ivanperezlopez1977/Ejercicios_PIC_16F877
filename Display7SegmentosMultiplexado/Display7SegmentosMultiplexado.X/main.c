@@ -35,22 +35,22 @@ void mostrar(unsigned char d1, unsigned char d2,
     escribirDigitos(DIG1);            // 3) encender este dígito
     __delay_ms(5);
 
-    // Dígito 2: TU PARTE
-    escribirDigitos(NINGUNO);         // 1) apagar todos
-    escribirSegmentos(numeros[d2]);   // 2) poner el número
-    escribirDigitos(DIG2);            // 3) encender este dígito
+    // Dígito 2
+    escribirDigitos(NINGUNO);
+    escribirSegmentos(numeros[d2]);
+    escribirDigitos(DIG2);
     __delay_ms(5);
     
-    // Dígito 3: TU PARTE
-    escribirDigitos(NINGUNO);         // 1) apagar todos
-    escribirSegmentos(numeros[d3]);   // 2) poner el número
-    escribirDigitos(DIG3);            // 3) encender este dígito
+    // Dígito 3
+    escribirDigitos(NINGUNO);
+    escribirSegmentos(numeros[d3]);
+    escribirDigitos(DIG3);
     __delay_ms(5);
     
-    // Dígito 4: TU PARTE
-    escribirDigitos(NINGUNO);         // 1) apagar todos
-    escribirSegmentos(numeros[d4]);   // 2) poner el número
-    escribirDigitos(DIG4);            // 3) encender este dígito
+    // Dígito 4
+    escribirDigitos(NINGUNO);
+    escribirSegmentos(numeros[d4]);
+    escribirDigitos(DIG4);
     __delay_ms(5);
 }
 

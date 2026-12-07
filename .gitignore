@@ -1,0 +1,24 @@
+# Salida del compilador
+build/
+dist/
+debug/
+*.hex
+*.elf
+*.o
+*.p1
+*.d
+*.map
+*.lst
+*.sym
+*.cof
+
+# MPLAB X: archivos generados o locales
+nbproject/private/
+nbproject/Makefile-*.mk
+nbproject/Makefile-genesis.properties
+nbproject/Package-*.bash
+.generated_files/
+
+# Windows
+Thumbs.db
+desktop.ini

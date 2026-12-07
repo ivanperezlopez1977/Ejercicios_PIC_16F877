@@ -139,10 +139,8 @@ void mostrar(unsigned char d1, unsigned char d2,
 /* ------------------------------------------------------------
  *  VARIABLES GLOBALES
  * ------------------------------------------------------------ */
-unsigned int  contador = 0;   // 0 a 9999. unsigned int (16 bits) porque
-                              // unsigned char solo llega a 255
+unsigned int  contador = 0;   // 0 a 9999. unsigned int (16 bits) porque                             // unsigned char solo llega a 255
 unsigned char vueltas  = 0;   // Pasadas de mostrar() desde el último segundo
-
 unsigned char anterior  = 1;  
 
 void leer_boton(){

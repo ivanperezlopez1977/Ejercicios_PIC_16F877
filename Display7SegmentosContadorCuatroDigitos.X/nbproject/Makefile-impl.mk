@@ -24,7 +24,7 @@ CLEAN_SUBPROJECTS=${CLEAN_SUBPROJECTS_${SUBPROJECTS}}
 
 
 # Project Name
-PROJECTNAME=ContadorCuatroDigitos.X
+PROJECTNAME=Display7SegmentosContadorCuatroDigitos.X
 
 # Active Configuration
 DEFAULTCONF=default

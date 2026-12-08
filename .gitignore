@@ -1,24 +1,48 @@
-# Salida del compilador
+# ------------------------------------------------------------
+#  Salida del compilador (XC8)
+# ------------------------------------------------------------
 build/
 dist/
 debug/
+disassembly/
 *.hex
 *.elf
+*.cof
 *.o
+*.obj
 *.p1
 *.d
+*.i
+*.pre
+*.as
 *.map
 *.lst
 *.sym
-*.cof
+*.sdb
+*.cmf
+*.hxl
+*.rlf
 
-# MPLAB X: archivos generados o locales
+# ------------------------------------------------------------
+#  MPLAB X: archivos generados o locales de cada equipo
+#  (se regeneran al abrir y compilar el proyecto)
+# ------------------------------------------------------------
 nbproject/private/
 nbproject/Makefile-*.mk
 nbproject/Makefile-genesis.properties
 nbproject/Package-*.bash
 .generated_files/
 
-# Windows
+# ------------------------------------------------------------
+#  Editores
+# ------------------------------------------------------------
+.vscode/
+*.bak
+*~
+
+# ------------------------------------------------------------
+#  Sistema operativo
+# ------------------------------------------------------------
 Thumbs.db
 desktop.ini
+.DS_Store

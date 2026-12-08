@@ -138,17 +138,31 @@ void mostrar(unsigned char d1, unsigned char d2,
 
 /* ------------------------------------------------------------
  *  VARIABLES GLOBALES
+ *  Están fuera de las funciones para que leer_boton() y main()
+ *  puedan usarlas y conserven su valor entre llamadas.
  * ------------------------------------------------------------ */
-unsigned int  contador = 0;   // 0 a 9999. unsigned int (16 bits) porque                             // unsigned char solo llega a 255
+unsigned int  contador = 0;   // 0 a 9999. unsigned int (16 bits) porque
+                              // unsigned char solo llega a 255
 unsigned char vueltas  = 0;   // Pasadas de mostrar() desde el último segundo
-unsigned char anterior  = 1;  
+unsigned char anterior = 1;   // Último estado leído de K17 (1 = suelto)
 
+/* ------------------------------------------------------------
+ *  leer_boton: pone el contador a cero al pulsar K17 (RB0).
+ *
+ *  K17 tiene resistencia de pull-up: 1 = suelto, 0 = pulsado.
+ *  DETECCIÓN DE FLANCO: solo actuamos en el instante en que
+ *  pasa de suelto (1) a pulsado (0). Si se mantiene pulsado,
+ *  anterior y actual valen 0 y no se repite.
+ *
+ *  Se llama una vez por pasada (~20 ms), lo que además filtra
+ *  los rebotes mecánicos del pulsador.
+ * ------------------------------------------------------------ */
 void leer_boton(){
-    unsigned char actual = PORTBbits.RB0;
-    
-    if (anterior == 1 && actual == 0) {
-        contador=0;
-        vueltas=0;
+    unsigned char actual = PORTBbits.RB0;   // Estado actual de K17
+
+    if (anterior == 1 && actual == 0) {     // Acaba de pulsarse
+        contador = 0;
+        vueltas  = 0;   // Para que el primer segundo sea completo
     }
 
     anterior = actual;   // Guardamos el estado para la próxima comparación
@@ -189,7 +203,8 @@ void main(void) {
         if (contador > 9999) {
             contador = 0;
         }
-        
+
+        // Comprobamos K17 (reinicio del contador)
         leer_boton();
     }
 }

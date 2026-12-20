@@ -1,51 +1,8 @@
-<div align="center">
+# PIC16F877A en la placa BK300
 
-# 🔌 PIC16F877A · Ejercicios con la placa BK300
+Ejercicios de aprendizaje de programación de microcontroladores PIC en C.
 
-**Aprendiendo a programar microcontroladores PIC en C, paso a paso.**
-
-![MCU](https://img.shields.io/badge/MCU-PIC16F877A-E21B1B?style=for-the-badge&logo=microchip&logoColor=white)
-![Placa](https://img.shields.io/badge/Placa-BK300-1f6feb?style=for-the-badge)
-![Lenguaje](https://img.shields.io/badge/Lenguaje-C-A8B9CC?style=for-the-badge&logo=c&logoColor=black)
-![Compilador](https://img.shields.io/badge/Compilador-XC8-555555?style=for-the-badge)
-![IDE](https://img.shields.io/badge/IDE-MPLAB%20X-555555?style=for-the-badge)
-
-</div>
-
----
-
-## 📚 Ejercicios
-
-| # | Ejercicio | Proyecto MPLAB X | Conceptos | Estado |
-|:-:|---|---|---|:-:|
-| 01 | [Coche fantástico](01_CocheFantastico/) | `CocheFantastico.X` | Salidas, latches, desplazamiento de bits | ✅ |
-| 02 | [Coche fantástico con velocidad (K17)](02_CocheFantasticoVelocidad/) | `CocheFantasticoVelocidad.X` | Entradas, detección de flanco, retardos variables | ✅ |
-| 03 | [Contador 0–9 en un dígito](03_Display7SegContador/) | `Display7SegContador.X` | Display de 7 segmentos, tablas `const` | ✅ |
-| 04 | [Multiplexado de 4 dígitos](04_Display7SegMultiplexado/) | `Display7SegMultiplexado.X` | Multiplexado, persistencia de la visión, *ghosting* | ✅ |
-| 05 | [Contador de segundos 0000–9999](05_ContadorSegundos/) | `ContadorSegundos.X` | Separar cifras, temporización sin bloquear | ✅ |
-| 06 | [Voltímetro](06_Voltimetro/) | — | ADC de 10 bits | 🚧 |
-
-Cada carpeta tiene su propio `README.md` con lo que se aprende, el hardware que usa y los problemas que fueron saliendo.
-
-## 🗂️ Estructura
-
-```
-Ejercicios/
-├── 01_CocheFantastico/
-│   ├── CocheFantastico.X/        ← proyecto MPLAB X
-│   │   ├── main.c
-│   │   ├── Makefile
-│   │   └── nbproject/
-│   └── README.md                 ← explicación del ejercicio
-├── 02_CocheFantasticoVelocidad/
-├── 03_Display7SegContador/
-├── 04_Display7SegMultiplexado/
-├── 05_ContadorSegundos/
-├── 06_Voltimetro/
-└── README.md
-```
-
-## 🧰 Entorno
+## Entorno
 
 | Elemento | Detalle |
 |---|---|
@@ -57,19 +14,44 @@ Ejercicios/
 | Programador | PICkit 2 + adaptador ZIF |
 | Software de grabación | PICkit 2 Programmer v2.61 (MPLAB X ya no es compatible con el PICkit 2) |
 
-## 🔁 Flujo de trabajo
+## Flujo de trabajo
 
-1. **MPLAB X** → *File → Open Project* → la carpeta `*.X` del ejercicio.
-2. **Clean and Build** → genera `dist/default/production/*.hex`.
-3. **PICkit 2 Programmer** → *File → Import Hex* (siempre otra vez: no recarga solo).
-4. VDD a **5,0 V** → **Write** → **Verify**.
-5. Pasar el PIC a la BK300 **con la placa apagada** (muesca hacia la palanca del ZIF).
-6. Encender o pulsar **RESET**.
+1. MPLAB X → **Clean and Build** → `dist/default/production/*.hex`
+2. PICkit 2 Programmer → **File → Import Hex** (siempre otra vez: no recarga solo)
+3. VDD a **5,0 V** → **Write** → **Verify**
+4. Pasar el PIC a la BK300 con la placa apagada (muesca hacia la palanca del ZIF)
+5. Encender o pulsar RESET
 
-> [!TIP]
-> **Auto Import Hex + Write Device** graba automáticamente cada vez que se recompila.
+> Atajo: **Auto Import Hex + Write Device** graba automáticamente cada vez que se recompila.
 
-## 📌 Mapa de pines de la BK300
+## Estructura del repositorio
+
+```
+pic-bk300/
+├── .gitignore
+├── README.md                  ← este archivo
+├── 01_CocheFantastico/
+│   ├── README.md              ← resumen del ejercicio
+│   ├── main.c                 ← código comentado
+│   └── 01_CocheFantastico.X/  ← proyecto MPLAB X (lo creas tú)
+├── 02_VelocidadK17/
+└── ...
+```
+
+### Crear el proyecto de MPLAB X de cada ejercicio
+
+1. **File → New Project → Microchip Embedded → Application Project(s)**
+2. Device **PIC16F877A**, Tool *Simulator*, Compiler **XC8**
+3. **Project Location:** la carpeta del ejercicio (por ejemplo `pic-bk300\01_CocheFantastico`)
+   **Project Name:** el mismo nombre (`01_CocheFantastico`)
+4. En el proyecto: clic derecho en **Source Files → Add Existing Item…** → `..\main.c`, con la opción **Relative**
+5. **Clean and Build**
+
+El `.gitignore` ya excluye todo lo que genera MPLAB X. Solo se suben `main.c`, el `README.md` y los archivos del proyecto (`Makefile`, `nbproject/configurations.xml` y `nbproject/project.xml`).
+
+> Configura MPLAB X en **UTF-8** (*Tools → Options → Editor* o propiedades del proyecto → *Encoding*) para que las tildes de los comentarios se vean bien.
+
+## Mapa de pines de la BK300
 
 | Periférico | Pines | Notas |
 |---|---|---|
@@ -82,12 +64,18 @@ Ejercicios/
 | Teclado 4×4 | RB0–RB7 | |
 | Potenciómetro VR1 | RA0 / AN0 | |
 | LED PWM (LED10) | RC2 / CCP1 | Se ve encendido aunque no haya PIC |
-| DS18B20 (U10) | RA1 | Zócalo vacío: el sensor no viene incluido |
+| DS18B20 (U10) | RA1 | Bus 1-Wire. El sensor no viene incluido; se compra aparte en TO-92 |
 
-> [!IMPORTANT]
-> **Display de 7 segmentos de ánodo común:** un segmento se enciende con un **0** y un dígito se activa con un **1**.
+**Display de 7 segmentos: ánodo común.** Un segmento se enciende con un 0 y un dígito se activa con un 1.
 
-## 📝 Notas
+## Ejercicios
 
-- Los fuentes están en **UTF-8**. Si MPLAB X muestra caracteres raros: *Project Properties → General → Encoding → UTF-8*.
-- Los archivos generados (`build/`, `dist/`, `nbproject/private/`, `nbproject/Makefile-*.mk`) no se suben a git: MPLAB X los regenera al abrir y compilar el proyecto.
+| # | Ejercicio | Conceptos |
+|---|---|---|
+| 01 | [Coche fantástico](01_CocheFantastico/README.md) | Salidas, latches, desplazamiento de bits |
+| 02 | [Velocidad con K17](02_VelocidadK17/README.md) | Entradas, detección de flanco, retardos variables |
+| 03 | [Contador 0–9 en un dígito](03_Contador7Seg/README.md) | Display de 7 segmentos, tablas `const` |
+| 04 | [Multiplexado](04_Multiplexado/README.md) | Varios dígitos a la vez |
+| 05 | [Contador de segundos](05_ContadorSegundos/README.md) | Separar cifras, temporización sin bloquear |
+| 06 | [Voltímetro](06_Voltimetro/README.md) | ADC *(en curso)* |
+| 07 | [Termómetro DS18B20](07_Termometro/README.md) | Protocolo 1-Wire, enteros con signo, formateo |

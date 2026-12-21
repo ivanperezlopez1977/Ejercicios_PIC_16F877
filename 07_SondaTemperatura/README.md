@@ -1,100 +1,84 @@
-# 07 · Termómetro con DS18B20
+# PIC16F877A en la placa BK300
 
-Lee la temperatura del sensor DS18B20 y la muestra en el display con una cifra decimal, por ejemplo ` 23.5` o `-4.0`. Si el sensor no responde, muestra `----`.
+Ejercicios de aprendizaje de programación de microcontroladores PIC en C.
 
-Resultado: unos **23,2 °C**, que coinciden con un termómetro de alcohol de la misma habitación.
+## Entorno
 
-## Qué se aprende
-
-- **Protocolo 1-Wire**: comunicación por un solo cable, con tiempos de microsegundos.
-- **Salida en colector abierto** emulada con `TRIS`.
-- Escribir y leer **bit a bit**, con el bit menos significativo primero.
-- **Enteros con signo** (`int`) para temperaturas negativas.
-- **Formatear valores** para el display: blancos, signo menos y punto decimal.
-
-## Hardware
-
-| Señal | Pin | Notas |
-|---|---|---|
-| DQ (datos 1-Wire) | RA1 | La pull-up ya está en la placa |
-| Sensor | U10 | **No viene montado**: DS18B20 en encapsulado TO-92 |
-
-**Colocación:** mirando la cara plana con las patas hacia abajo, las patas son **GND – DQ – VDD**. Sigue la serigrafía de la placa. Si el sensor **se calienta** al encender, está al revés: apaga enseguida.
-
-## El bus 1-Wire
-
-La línea está en reposo a 1 gracias a la pull-up. El PIC y el sensor solo pueden **bajarla**:
-
-| Acción | Código |
+| Elemento | Detalle |
 |---|---|
-| Bajar la línea | `DQ = 0; DQ_TRIS = 0;` |
-| Soltarla (sube a 1) | `DQ_TRIS = 1;` |
+| Microcontrolador | PIC16F877A (DIP-40) |
+| Placa | BK300 PIC Development Board |
+| Cristal | 4 MHz → **usar `FOSC = HS`** (con XT no arranca) |
+| IDE | MPLAB X |
+| Compilador | XC8 |
+| Programador | PICkit 2 + adaptador ZIF |
+| Software de grabación | PICkit 2 Programmer v2.61 (MPLAB X ya no es compatible con el PICkit 2) |
 
-> Escribe **siempre `DQ = 0` justo antes de `DQ_TRIS = 0`**. Otras escrituras en PORTA, como `LATCH_OE = 0`, son de tipo *read-modify-write* y pueden dejar un 1 guardado en RA1. Si pasa eso, al poner el pin como salida el PIC forzaría la línea a 1.
+## Flujo de trabajo
 
-### Ranuras de tiempo
+1. MPLAB X → **Clean and Build** → `dist/default/production/*.hex`
+2. PICkit 2 Programmer → **File → Import Hex** (siempre otra vez: no recarga solo)
+3. VDD a **5,0 V** → **Write** → **Verify**
+4. Pasar el PIC a la BK300 con la placa apagada (muesca hacia la palanca del ZIF)
+5. Encender o pulsar RESET
 
-| Operación | Qué hace el PIC |
-|---|---|
-| **Reset** | Baja la línea 480 µs y la suelta. A los 70 µs, el sensor la baja si está presente (**pulso de presencia**) |
-| **Escribir 1** | Pulso a 0 corto (~3 µs) y suelta la línea hasta completar ~60 µs |
-| **Escribir 0** | Mantiene la línea a 0 los ~60 µs |
-| **Leer** | Pulso corto, suelta la línea y lee **antes de 15 µs**: si está a 0, el sensor envió un 0 |
+> Atajo: **Auto Import Hex + Write Device** graba automáticamente cada vez que se recompila.
 
-A 4 MHz cada instrucción dura 1 µs, así que los tiempos son ajustados. Por eso los `if` se evalúan **antes** de bajar la línea, no después.
+## Estructura del repositorio
 
-## DS18B20
-
-| Comando | Código | Qué hace |
-|---|---|---|
-| SKIP ROM | `0xCC` | Habla con el único sensor del bus |
-| CONVERT T | `0x44` | Inicia la medida (hasta 750 ms) |
-| READ SCRATCHPAD | `0xBE` | Devuelve su memoria; los 2 primeros bytes son la temperatura |
-
-La temperatura llega como un **entero con signo de 16 bits en 1/16 °C**:
-
-```c
-int crudo   = (int)(((unsigned int)msb << 8) | lsb);
-int decimas = (crudo * 10) / 16;     // 0x0191 = 401 → 250 → 25,0 °C
+```
+pic-bk300/
+├── .gitignore
+├── README.md                  ← este archivo
+├── 01_CocheFantastico/
+│   ├── README.md              ← resumen del ejercicio
+│   ├── main.c                 ← código comentado
+│   └── 01_CocheFantastico.X/  ← proyecto MPLAB X (lo creas tú)
+├── 02_VelocidadK17/
+└── ...
 ```
 
-El cálculo cabe en un `int` de 16 bits: 125 °C × 16 × 10 = 20.000.
+### Crear el proyecto de MPLAB X de cada ejercicio
 
-> Al encender, el sensor devuelve **85,0 °C** hasta que termina la primera conversión.
+1. **File → New Project → Microchip Embedded → Application Project(s)**
+2. Device **PIC16F877A**, Tool *Simulator*, Compiler **XC8**
+3. **Project Location:** la carpeta del ejercicio (por ejemplo `pic-bk300\01_CocheFantastico`)
+   **Project Name:** el mismo nombre (`01_CocheFantastico`)
+4. En el proyecto: clic derecho en **Source Files → Add Existing Item…** → `..\main.c`, con la opción **Relative**
+5. **Clean and Build**
 
-## Flujo del programa
+El `.gitignore` ya excluye todo lo que genera MPLAB X. Solo se suben `main.c`, el `README.md` y los archivos del proyecto (`Makefile`, `nbproject/configurations.xml` y `nbproject/project.xml`).
 
-1. Reset → `0xCC` → `0x44` (el sensor empieza a medir)
-2. **38 pasadas de multiplexado** (≈ 760 ms) mientras mide. Así el display no se apaga y sigue mostrando la lectura anterior.
-3. Reset → `0xCC` → `0xBE` → leer 2 bytes → convertir → `prepararPantalla()`
+> Configura MPLAB X en **UTF-8** (*Tools → Options → Editor* o propiedades del proyecto → *Encoding*) para que las tildes de los comentarios se vean bien.
 
-## Display: patrones en lugar de números
+## Mapa de pines de la BK300
 
-`mostrarSegmentos()` recibe los **patrones de segmentos** de un array `pantalla[4]`, no números. Así se pueden combinar con:
+| Periférico | Pines | Notas |
+|---|---|---|
+| Bus de datos compartido | RD0–RD7 | LEDs, segmentos y dígitos |
+| Habilitar salidas de los latches | RA3 | 0 = activas |
+| Latch de los 8 LEDs (U5) | RC5 | LE |
+| Latch de segmentos (U2) | RC3 | LE. RD0 = a … RD6 = g, RD7 = punto |
+| Latch de dígitos (U3) | RC4 | LE. RD4 = derecha … RD7 = izquierda. RD0–RD3 van al motor paso a paso |
+| Pulsadores K17–K20 | RB0–RB3 | Pull-up: 1 suelto, 0 pulsado. RB3 (K20) es también PGM: requiere `LVP = OFF` |
+| Zumbador (activo) | RE0 | A través del ULN2003: 1 = suena |
+| Relé | RE1 | A través del ULN2003: 1 = activado. LED9 indica su estado |
+| Teclado 4×4 | RB0–RB7 | |
+| Potenciómetro VR1 | RA0 / AN0 | |
+| LED PWM (LED10) | RC2 / CCP1 | Se ve encendido aunque no haya PIC |
+| DS18B20 (U10) | RA1 | Bus 1-Wire. El sensor no viene incluido; se compra aparte en TO-92 |
 
-```c
-#define SEG_BLANCO  0x00   // dígito apagado
-#define SEG_MENOS   0x40   // segmento g: "-"
-#define SEG_PUNTO   0x80   // punto decimal (se combina con |)
+**Display de 7 segmentos: ánodo común.** Un segmento se enciende con un 0 y un dígito se activa con un 1.
 
-pantalla[2] = numeros[unidades] | SEG_PUNTO;   // "3."
-```
+## Ejercicios
 
-| Temperatura | Display |
-|---|---|
-| 125,0 °C | `125.0` |
-| 23,5 °C | ` 23.5` |
-| 7,2 °C | `  7.2` |
-| −4,0 °C | ` -4.0` |
-| −25,0 °C | `-25.0` |
-
-## Pasos seguidos
-
-1. **Detección:** mostrar `0001` si `ow_reset()` detecta el pulso de presencia y `0000` si no. Así se comprueban la colocación y el pin antes de complicar el programa.
-2. **Lectura completa** de la temperatura.
-
-## Ideas de ampliación
-
-- Máxima y mínima con K17 y K18.
-- Alarma con el zumbador y umbral ajustable.
-- Termostato con el relé e histéresis.
+| # | Ejercicio | Conceptos |
+|---|---|---|
+| 01 | [Coche fantástico](01_CocheFantastico/README.md) | Salidas, latches, desplazamiento de bits |
+| 02 | [Velocidad con K17](02_VelocidadK17/README.md) | Entradas, detección de flanco, retardos variables |
+| 03 | [Contador 0–9 en un dígito](03_Contador7Seg/README.md) | Display de 7 segmentos, tablas `const` |
+| 04 | [Multiplexado](04_Multiplexado/README.md) | Varios dígitos a la vez |
+| 05 | [Contador de segundos](05_ContadorSegundos/README.md) | Separar cifras, temporización sin bloquear |
+| 06 | [Voltímetro](06_Voltimetro/README.md) | ADC *(en curso)* |
+| 07 | [Termómetro DS18B20](07_Termometro/README.md) | Protocolo 1-Wire, enteros con signo, formateo |
+| 08 | [Termostato con alarma](08_Termostato/README.md) | Histéresis, modos, varios botones con bits, °C/°F |

@@ -1,84 +1,141 @@
-# PIC16F877A en la placa BK300
+# 08 · Termostato con alarma
 
-Ejercicios de aprendizaje de programación de microcontroladores PIC en C.
+Amplía el termómetro del ejercicio 07:
 
-## Entorno
+- **Relé (calefacción):** se activa por debajo del **mínimo** y se desactiva al superar el mínimo + 0,5 °C.
+- **Zumbador (alarma):** pita de forma intermitente por encima del **máximo**.
+- Los límites se ajustan con pulsadores, y la temperatura se puede ver en **°C o °F**.
 
-| Elemento | Detalle |
+## Qué se aprende
+
+- **Histéresis** en un control todo/nada.
+- **Modos de funcionamiento**: los mismos botones hacen cosas distintas según el modo.
+- Detectar **flancos de varios botones a la vez** con operaciones de bits.
+- Mostrar **letras y símbolos** en el display de 7 segmentos.
+- **Conversión de unidades** con aritmética entera.
+- **Comportamiento seguro ante fallos**: si el sensor no responde, todo se apaga.
+
+## Hardware
+
+| Elemento | Pin | Notas |
+|---|---|---|
+| DS18B20 | RA1 | Igual que en el ejercicio 07 |
+| Zumbador | RE0 | **Activo**: pita con solo poner un 1. Va a través del ULN2003 (U1) |
+| Relé | RE1 | A través del ULN2003. LED9 indica su estado |
+| K17 | RB0 | Cambiar de modo |
+| K18 | RB1 | Subir límite |
+| K19 | RB2 | Bajar límite |
+| K20 | RB3 | °C / °F. RB3 es también **PGM**: funciona como entrada gracias a `LVP = OFF` |
+
+```c
+TRISE = 0x00;   // RE0-RE2 salidas. También deja el bit PSPMODE a 0
+TRISB = 0xFF;   // Pulsadores. El teclado 4x4 queda inactivo
+```
+
+### Cómo se identificaron el relé y el zumbador
+
+En el esquema no se distinguía qué línea era cada uno. Un programa de prueba activó RE0 y RE1 durante 1 s por turnos:
+
+| Pin | Resultado |
 |---|---|
-| Microcontrolador | PIC16F877A (DIP-40) |
-| Placa | BK300 PIC Development Board |
-| Cristal | 4 MHz → **usar `FOSC = HS`** (con XT no arranca) |
-| IDE | MPLAB X |
-| Compilador | XC8 |
-| Programador | PICkit 2 + adaptador ZIF |
-| Software de grabación | PICkit 2 Programmer v2.61 (MPLAB X ya no es compatible con el PICkit 2) |
+| RE0 | Pitido continuo → **zumbador activo** |
+| RE1 | Clic y LED9 encendido → **relé** |
 
-## Flujo de trabajo
+## Uso
 
-1. MPLAB X → **Clean and Build** → `dist/default/production/*.hex`
-2. PICkit 2 Programmer → **File → Import Hex** (siempre otra vez: no recarga solo)
-3. VDD a **5,0 V** → **Write** → **Verify**
-4. Pasar el PIC a la BK300 con la placa apagada (muesca hacia la palanca del ZIF)
-5. Encender o pulsar RESET
+| Pulsador | Acción |
+|---|---|
+| K17 | Temperatura → `L 20` (editar mínimo) → `H 28` (editar máximo) → temperatura |
+| K18 | +1 °C al límite que se está editando |
+| K19 | −1 °C al límite que se está editando |
+| K20 | Cambia entre °C y °F (solo en modo normal). Muestra `  °C` o `  °F` durante ~1 s |
 
-> Atajo: **Auto Import Hex + Write Device** graba automáticamente cada vez que se recompila.
+| Display | Significado |
+|---|---|
+| ` 23.5` | Temperatura |
+| ` 19.8.` | Punto en el último dígito: **relé activo** |
+| `L 20` / `H 28` | Editando el mínimo o el máximo |
+| `----` | El sensor no responde: relé y zumbador apagados |
 
-## Estructura del repositorio
+Los **límites y el control funcionan siempre en °C**. La unidad solo cambia lo que se muestra. Así cada pulsación de K18 o K19 es siempre 1 °C, y no saltos de 1,8 °F.
 
-```
-pic-bk300/
-├── .gitignore
-├── README.md                  ← este archivo
-├── 01_CocheFantastico/
-│   ├── README.md              ← resumen del ejercicio
-│   ├── main.c                 ← código comentado
-│   └── 01_CocheFantastico.X/  ← proyecto MPLAB X (lo creas tú)
-├── 02_VelocidadK17/
-└── ...
+## Histéresis
+
+```c
+int minimo = tMin * 10;                  // en décimas, como 'decimas'
+if (decimas < minimo)           RELE = 1;
+else if (decimas >= minimo + 5) RELE = 0;
+// entre minimo y minimo + 0,5 °C: el relé mantiene su estado
 ```
 
-### Crear el proyecto de MPLAB X de cada ejercicio
+Con mínimo = 20 °C:
 
-1. **File → New Project → Microchip Embedded → Application Project(s)**
-2. Device **PIC16F877A**, Tool *Simulator*, Compiler **XC8**
-3. **Project Location:** la carpeta del ejercicio (por ejemplo `pic-bk300\01_CocheFantastico`)
-   **Project Name:** el mismo nombre (`01_CocheFantastico`)
-4. En el proyecto: clic derecho en **Source Files → Add Existing Item…** → `..\main.c`, con la opción **Relative**
-5. **Clean and Build**
+| Temperatura | 21,0 | 20,0 | **19,9** | 19,5 | 20,0 | 20,4 | **20,5** | 20,0 | **19,9** |
+|---|---|---|---|---|---|---|---|---|---|
+| Relé | off | off | **ON** | on | on | on | **OFF** | off | **ON** |
 
-El `.gitignore` ya excluye todo lo que genera MPLAB X. Solo se suben `main.c`, el `README.md` y los archivos del proyecto (`Makefile`, `nbproject/configurations.xml` y `nbproject/project.xml`).
+Sin histéresis, si la temperatura oscila alrededor de 20,0, el relé conmutaría continuamente. Eso desgasta los contactos y, en una caldera real, la estropea.
 
-> Configura MPLAB X en **UTF-8** (*Tools → Options → Editor* o propiedades del proyecto → *Encoding*) para que las tildes de los comentarios se vean bien.
+## Varios botones con operaciones de bits
 
-## Mapa de pines de la BK300
+```c
+unsigned char actual   = PORTB & 0x0F;                 // RB0-RB3
+unsigned char pulsados = anterior & (unsigned char)~actual;
+anterior = actual;
+```
 
-| Periférico | Pines | Notas |
+```
+anterior  = 1 1 1 1   (todos sueltos)
+actual    = 1 0 1 1   (K19 pulsado)
+~actual   = 0 1 0 0
+pulsados  = 0 1 0 0   → solo K19 acaba de pulsarse
+```
+
+Un bit queda a 1 solo si antes estaba suelto (1) y ahora está pulsado (0). Es la misma detección de flanco del ejercicio 02, pero para cuatro botones con una sola operación. Después se comprueba cada uno con una máscara: `if (pulsados & BTN_MAS)`.
+
+## Letras y símbolos
+
+| Símbolo | Segmentos | Valor |
 |---|---|---|
-| Bus de datos compartido | RD0–RD7 | LEDs, segmentos y dígitos |
-| Habilitar salidas de los latches | RA3 | 0 = activas |
-| Latch de los 8 LEDs (U5) | RC5 | LE |
-| Latch de segmentos (U2) | RC3 | LE. RD0 = a … RD6 = g, RD7 = punto |
-| Latch de dígitos (U3) | RC4 | LE. RD4 = derecha … RD7 = izquierda. RD0–RD3 van al motor paso a paso |
-| Pulsadores K17–K20 | RB0–RB3 | Pull-up: 1 suelto, 0 pulsado. RB3 (K20) es también PGM: requiere `LVP = OFF` |
-| Zumbador (activo) | RE0 | A través del ULN2003: 1 = suena |
-| Relé | RE1 | A través del ULN2003: 1 = activado. LED9 indica su estado |
-| Teclado 4×4 | RB0–RB7 | |
-| Potenciómetro VR1 | RA0 / AN0 | |
-| LED PWM (LED10) | RC2 / CCP1 | Se ve encendido aunque no haya PIC |
-| DS18B20 (U10) | RA1 | Bus 1-Wire. El sensor no viene incluido; se compra aparte en TO-92 |
+| `L` | d e f | `0x38` |
+| `H` | b c e f g | `0x76` |
+| `°` | a b f g | `0x63` |
+| `C` | a d e f | `0x39` |
+| `F` | a e f g | `0x71` |
+| `-` | g | `0x40` |
 
-**Display de 7 segmentos: ánodo común.** Un segmento se enciende con un 0 y un dígito se activa con un 1.
+## °C → °F con enteros
 
-## Ejercicios
+```c
+// °F = °C × 9/5 + 32  →  en décimas: F10 = C10 × 9 / 5 + 320
+int v = fahrenheit ? (decimas * 9) / 5 + 320 : decimas;
+```
 
-| # | Ejercicio | Conceptos |
-|---|---|---|
-| 01 | [Coche fantástico](01_CocheFantastico/README.md) | Salidas, latches, desplazamiento de bits |
-| 02 | [Velocidad con K17](02_VelocidadK17/README.md) | Entradas, detección de flanco, retardos variables |
-| 03 | [Contador 0–9 en un dígito](03_Contador7Seg/README.md) | Display de 7 segmentos, tablas `const` |
-| 04 | [Multiplexado](04_Multiplexado/README.md) | Varios dígitos a la vez |
-| 05 | [Contador de segundos](05_ContadorSegundos/README.md) | Separar cifras, temporización sin bloquear |
-| 06 | [Voltímetro](06_Voltimetro/README.md) | ADC *(en curso)* |
-| 07 | [Termómetro DS18B20](07_Termometro/README.md) | Protocolo 1-Wire, enteros con signo, formateo |
-| 08 | [Termostato con alarma](08_Termostato/README.md) | Histéresis, modos, varios botones con bits, °C/°F |
+| °C | °F |
+|---|---|
+| −55,0 | −67,0 |
+| 0,0 | 32,0 |
+| 23,5 | 74,3 |
+| 37,0 | 98,6 |
+| 100,0 | 212,0 |
+| 125,0 | 257,0 |
+
+El cálculo cabe en un `int` de 16 bits: 1250 × 9 = 11.250.
+
+## Zumbador intermitente
+
+```c
+pasadas++;
+if (alarma) ZUMBADOR = (pasadas & 0x10) ? 1 : 0;   // cambia cada 16 pasadas ≈ 320 ms
+```
+
+El bit 4 de un contador que se incrementa cada 20 ms cambia cada 16 incrementos. Es una forma barata de generar un ritmo sin usar timers.
+
+## Estructura del programa
+
+| Función | Qué hace |
+|---|---|
+| `pasada()` | Cada ~20 ms: refresca el display, lee los pulsadores y gestiona el zumbador y el aviso de unidad |
+| `leerPulsadores()` | Detecta flancos y cambia el modo, los límites o la unidad |
+| `controlar()` | Tras cada lectura decide el relé (con histéresis) y la alarma |
+| `actualizarPantalla()` | Elige qué mostrar: aviso de unidad, límite o temperatura |

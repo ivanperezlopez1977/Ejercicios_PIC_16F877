@@ -60,7 +60,9 @@ El `.gitignore` ya excluye todo lo que genera MPLAB X. Solo se suben `main.c`, e
 | Latch de los 8 LEDs (U5) | RC5 | LE |
 | Latch de segmentos (U2) | RC3 | LE. RD0 = a … RD6 = g, RD7 = punto |
 | Latch de dígitos (U3) | RC4 | LE. RD4 = derecha … RD7 = izquierda. RD0–RD3 van al motor paso a paso |
-| Pulsadores K17–K20 | RB0–RB3 | Pull-up: 1 suelto, 0 pulsado |
+| Pulsadores K17–K20 | RB0–RB3 | Pull-up: 1 suelto, 0 pulsado. RB3 (K20) es también PGM: requiere `LVP = OFF` |
+| Zumbador (activo) | RE0 | A través del ULN2003: 1 = suena |
+| Relé | RE1 | A través del ULN2003: 1 = activado. LED9 indica su estado |
 | Teclado 4×4 | RB0–RB7 | |
 | Potenciómetro VR1 | RA0 / AN0 | |
 | LED PWM (LED10) | RC2 / CCP1 | Se ve encendido aunque no haya PIC |
@@ -79,3 +81,4 @@ El `.gitignore` ya excluye todo lo que genera MPLAB X. Solo se suben `main.c`, e
 | 05 | [Contador de segundos](05_ContadorSegundos/README.md) | Separar cifras, temporización sin bloquear |
 | 06 | [Voltímetro](06_Voltimetro/README.md) | ADC *(en curso)* |
 | 07 | [Termómetro DS18B20](07_Termometro/README.md) | Protocolo 1-Wire, enteros con signo, formateo |
+| 08 | [Termostato con alarma](08_Termostato/README.md) | Histéresis, modos, varios botones con bits, °C/°F |

@@ -1,4 +1,4 @@
-# 08 · Termostato con alarma
+# 07 · Termostato con alarma
 
 Amplía el termómetro del ejercicio 07:
 
